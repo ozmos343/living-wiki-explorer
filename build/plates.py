@@ -4,9 +4,13 @@ Rule: for each plate number keep the folder copy that contains an image;
 plates 21-23 have empty folders, their images are the loose plate-*.jpg files.
 """
 import json, os, subprocess
-CLI = "/opt/hatch/bin/hatch_gws_cli"
-APP = os.path.expanduser("~/workspace/vercel-apps/living-wiki-explorer")
-BUILD = os.path.expanduser("~/workspace/vercel-apps/living-wiki-explorer-build")
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wiki_config
+
+CLI = wiki_config.DRIVE_CLI
+APP = wiki_config.APP_DIR
+BUILD = wiki_config.BUILD_DIR
 PLATES = os.path.join(APP, "plates")
 os.makedirs(PLATES, exist_ok=True)
 
