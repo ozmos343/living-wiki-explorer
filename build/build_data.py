@@ -13,9 +13,12 @@ Privacy rules enforced here:
 - plates: plates.json is authoritative (deduped); folder children not listed.
 """
 import hashlib, json, os, re
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wiki_config
 
-APP = os.path.expanduser("~/workspace/vercel-apps/living-wiki-explorer")
-BUILD = os.path.expanduser("~/workspace/vercel-apps/living-wiki-explorer-build")
+APP = wiki_config.APP_DIR
+BUILD = wiki_config.BUILD_DIR
 tree = json.load(open(os.path.join(BUILD, "tree.json")))
 dl = json.load(open(os.path.join(BUILD, "downloads.json")))
 docs = json.load(open(os.path.join(BUILD, "doc-bodies.json")))
@@ -61,12 +64,13 @@ def body_for(rel):
 
 # Privacy redactions applied to every body before it ships:
 # - the forensic report filename + the forensics folder/report Drive IDs
-#   (the reorg manifest names them; the report itself is never included)
+#   (the reorg manifest names them; the report itself is never included).
+#   the ids come from LIVING_WIKI_EXCLUDED_FILE_IDS, so a fork redacts
+#   its own ids instead of oz's.
 # - dated journal page-photo filenames (they carry journal entry titles)
 REDACTIONS = [
     (r"Matthew_Walton_Forensic_Investigation_Report\.md", "[forensic report — held private]"),
-    (r"13NlWQtWnq_HsKl5ede7t8biku-4R-Wai", "[id withheld]"),
-    (r"1mVWSzrNnCwKQILQuYZSvvEswfev_FWA0", "[id withheld]"),
+    *[(re.escape(fid), "[id withheld]") for fid in wiki_config.EXCLUDED_FILE_IDS],
     (r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*(?:-p\d+)?\.png", "[journal page photo — held back]"),
 ]
 def redact(text):
