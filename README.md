@@ -28,3 +28,43 @@ static site, no build step. from this directory:
 a fresh clone needs `vercel link` first (the `.vercel/` linkage is
 per-machine state and is not committed). then point the subdomain at the
 project (porkbun CNAME to the per-domain `vercel-dns-017.com` target).
+
+## config
+
+the build pipeline (`build/crawl.py`, `build/plates.py`,
+`build/build_data.py`) reads its instance-specific values from
+`build/wiki_config.py`, in this order: env var, then
+`~/.config/living-wiki-explorer/config.json` (a json object with the
+same keys), then the default. with nothing set, the build runs against
+oz's wiki exactly as it does today — a fork sets the vars to point at
+its own drive folder, cli, and dirs.
+
+| variable | purpose | default |
+|---|---|---|
+| `LIVING_WIKI_DRIVE_CLI` | google workspace cli used for drive + docs calls | `/opt/hatch/bin/hatch_gws_cli` |
+| `LIVING_WIKI_DRIVE_ROOT_ID` | drive folder id of the wiki root ("RAG / The Living Wiki") | `1Nou2p82H6VBOWMt-JWPDmm4hCkfiv4Rq` |
+| `LIVING_WIKI_BUILD_DIR` | working dir where `crawl.py` writes `tree.json`, `downloads.json`, `doc-bodies.json`, `files/` | `~/workspace/vercel-apps/living-wiki-explorer-build` |
+| `LIVING_WIKI_APP_DIR` | repo/app dir — `plates.py` writes `plates/` here, `build_data.py` writes `data.json` here | `~/workspace/vercel-apps/living-wiki-explorer` |
+| `LIVING_WIKI_EXCLUDED_FILE_IDS` | drive file ids redacted from every body before it ships (comma-separated, or a json list in the config file) — the forensics folder/report ids | `13NlWQtWnq_HsKl5ede7t8biku-4R-Wai,1mVWSzrNnCwKQILQuYZSvvEswfev_FWA0` |
+
+the drive ids are public identifiers, not secrets — they were already
+in the repo before they became vars. the privacy rules in the scripts
+(journal counts only, assessment filenames only, forensics / dia
+recovery kit / daily quit log / award photo never included) are
+enforced regardless of config.
+
+## rebuilding the wiki (live use case)
+
+from a fresh clone, pointed at your own drive folder:
+
+    export LIVING_WIKI_DRIVE_CLI=/usr/local/bin/gws
+    export LIVING_WIKI_DRIVE_ROOT_ID=<your drive folder id>
+    export LIVING_WIKI_BUILD_DIR=~/living-wiki-build
+    export LIVING_WIKI_APP_DIR=$PWD
+    export LIVING_WIKI_EXCLUDED_FILE_IDS=<id1>,<id2>
+    python3 build/crawl.py       # crawls drive, downloads text + docs
+    python3 build/plates.py      # downloads art plate images
+    python3 build/build_data.py  # writes data.json
+
+then regenerate the static pages with `gen-wiki-static.js` (shared
+tooling, `vercel-apps/tools/`) and redeploy as above.
