@@ -11,9 +11,12 @@ Privacy rules (hard):
 import json, os, subprocess, sys, time
 from collections import Counter
 
-CLI = "/opt/hatch/bin/hatch_gws_cli"
-WIKI = "1Nou2p82H6VBOWMt-JWPDmm4hCkfiv4Rq"
-BUILD = os.path.expanduser("~/workspace/vercel-apps/living-wiki-explorer-build")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wiki_config
+
+CLI = wiki_config.DRIVE_CLI
+WIKI = wiki_config.DRIVE_ROOT_ID
+BUILD = wiki_config.BUILD_DIR
 DL = os.path.join(BUILD, "files")
 os.makedirs(DL, exist_ok=True)
 
